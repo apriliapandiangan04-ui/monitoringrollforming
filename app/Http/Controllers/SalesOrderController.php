@@ -264,12 +264,19 @@ foreach ($unfinished as $order) {
                 $currentDate = $this->nextWorkingDay($currentDate);
             }
 
-            foreach ($orders as $order) {
-                $order->status = now()->gt(Carbon::parse($order->deadline))
-                    ? 'LATE'
-                    : 'ON PROCESS';
-                $order->save();
-            }
+           foreach ($orders as $order) {
+
+    // Jangan ubah status yang sudah selesai
+    if ($order->status == 'FINISH' || $order->status == 'ON TIME') {
+        continue;
+    }
+
+    $order->status = now()->gt(Carbon::parse($order->deadline))
+        ? 'LATE'
+        : 'ON PROCESS';
+
+    $order->save();
+}
         });
     }
 
